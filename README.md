@@ -57,3 +57,13 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## GitHub Pages
+
+The workflow in `.github/workflows/pages.yml` tests, builds, and deploys the app on pushes to `main`. It can also be started manually from the Actions tab.
+
+One-time setup: in the repository's **Settings → Pages**, choose **GitHub Actions** as the build and deployment source. A private repository requires a GitHub plan that supports private-repository Pages; otherwise, the owner must choose whether to make the repository public.
+
+After the workflow succeeds, open https://kaiwitte.github.io/casino-dice-bet/.
+
+Run `npm run build:pages` to verify the production build locally. This sets the base path to `/casino-dice-bet/`; the deployed files are in `dist/casino-dice-bet/browser`. For normal local development, use `npm start`.
