@@ -4,7 +4,7 @@
   <p>Roll up to <strong>{{ firstRolls() }} times</strong>, switch, then roll up to <strong>{{ laterRolls() }} times</strong> per die, switching after every unsuccessful block. Stop immediately on a 6.</p>
   <p class="muted">Each game starts with a randomly chosen die. Rolls cost $1, switches cost $5, and a 6 pays $20. The same two dice stay in each game.</p>
   <div class="controls">
-    <label for="simulation-count">Number of games<input id="simulation-count" type="number" min="1" max="100000" step="1" [value]="count()" (input)="count.set(+$any($event.target).value)" [disabled]="running()" [attr.aria-invalid]="!valid()" aria-describedby="count-help"></label>
+    <label for="simulation-count">Number of games<input id="simulation-count" type="number" min="1" max="1000000" step="1" [value]="count()" (input)="count.set(+$any($event.target).value)" [disabled]="running()" [attr.aria-invalid]="!valid()" aria-describedby="count-help"></label>
     <label for="first-rolls">Rolls before first switch<input id="first-rolls" type="number" min="1" max="1000" step="1" [value]="firstRolls()" (input)="firstRolls.set(+$any($event.target).value)" [disabled]="running()" aria-describedby="strategy-help"></label>
     <label for="later-rolls">Rolls before each later switch<input id="later-rolls" type="number" min="1" max="1000" step="1" [value]="laterRolls()" (input)="laterRolls.set(+$any($event.target).value)" [disabled]="running()" aria-describedby="strategy-help"></label>
     <button class="primary" (click)="run()" [disabled]="!valid() || running()">Run simulations</button>

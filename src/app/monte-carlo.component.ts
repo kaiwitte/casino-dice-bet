@@ -40,7 +40,7 @@ export class MonteCarlo {
   sortColumn = signal<SortColumn>('game');
   sortDirection = signal<'ascending' | 'descending'>('ascending');
   private stopRequested = false;
-  readonly valid = computed(() => Number.isInteger(this.count()) && this.count() >= 1 && this.count() <= 100000 && this.strategyValid());
+  readonly valid = computed(() => Number.isInteger(this.count()) && this.count() >= 1 && this.count() <= 1000000 && this.strategyValid());
   readonly completed = computed(() => this.matchingBatches().reduce((n, batch) => n + batch.results.length, 0));
   readonly total = computed(() => this.matchingBatches().reduce((n, batch) => n + batch.total, 0));
   readonly average = computed(() => this.completed() ? this.total() / this.completed() : 0);
