@@ -1,12 +1,15 @@
 import { Component } from '@angular/core';
 import { Game } from './game';
+import { MonteCarlo } from './monte-carlo.component';
 
 @Component({
   selector: 'app-root',
+  imports: [MonteCarlo],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
 export class App {
+  protected tab: 'play' | 'simulate' = 'play';
   protected game = new Game();
   protected rounds: { number: number; result: string; rolls: number; profit: number }[] = [];
   protected readonly pips: Record<number, number[]> = {

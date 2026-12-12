@@ -1,6 +1,11 @@
 <main>
   <header class="topbar"><a class="brand" href="./" aria-label="Six or nothing home"><span class="brand-mark">⚄</span> THE DICE ROOM</a><span class="badge">PLAY MONEY ONLY</span></header>
   <section class="intro"><p class="eyebrow">TWO DICE. ONE DECISION AT A TIME.</p><h1>Six or nothing<span>.</span></h1><p>One die is fair. One can never roll a six.<br>Take a seat, make your calls, and see how it plays out.</p></section>
+  <nav class="tabs" aria-label="Game modes">
+    <button (click)="tab = 'play'" [attr.aria-pressed]="tab === 'play'">Play a round</button>
+    <button (click)="tab = 'simulate'" [attr.aria-pressed]="tab === 'simulate'">Monte Carlo</button>
+  </nav>
+  <div [hidden]="tab !== 'play'">
   <div class="layout">
     <section class="table" aria-label="Game table">
       <div class="table-heading"><span class="eyebrow">ROUND {{ rounds.length + 1 }}</span><span class="table-status">{{ game.status === 'playing' ? 'At the table' : game.status === 'won' ? 'Six rolled · round over' : 'Round ended' }}</span></div>
@@ -35,5 +40,7 @@
     <div class="turns">@for (turn of game.history; track turn.id) { <div class="turn"><span class="turn-number">{{ turn.id.toString().padStart(2, '0') }}</span><span class="turn-die">{{ turn.die }}</span><span>{{ turn.text }}</span><strong>{{ money(turn.cost) }}</strong></div> } @empty { <p class="empty">A clean slate. Your first move goes here.</p> }</div>
   </section>
   @if (rounds.length) { <section class="card history"><div class="section-heading"><h2>Previous rounds</h2><span class="muted">This session</span></div><div class="turns">@for (round of rounds; track round.number) { <div class="turn"><span class="turn-number">{{ round.number }}</span><span>{{ round.result }} · {{ round.rolls }} rolls</span><strong>{{ money(round.profit) }}</strong></div> }</div></section> }
-  <footer>No hints. No strategy scores. Just you and the dice. <span>Session resets when you refresh.</span></footer>
+  </div>
+  <div [hidden]="tab !== 'simulate'"><app-monte-carlo /></div>
+  <footer>Explore at your own pace. <span>Session resets when you refresh.</span></footer>
 </main>
