@@ -10,7 +10,15 @@ function sequence(values: number[]): () => number {
   };
 }
 
-describe('Fixed Monte Carlo strategy', () => {
+describe('Monte Carlo strategy', () => {
+  it('uses custom first and subsequent blocks, including switching back', () => {
+    expect(simulateGame(sequence([0, ...Array(5).fill(0), .999]), { firstRolls: 2, laterRolls: 3 }))
+      .toEqual({ rolls: 6, switches: 2, profit: 4 });
+  });
+  it('rejects invalid roll blocks before starting a game', () => {
+    expect(() => simulateGame(Math.random, { firstRolls: 0, laterRolls: 18 })).toThrow(RangeError);
+    expect(() => simulateGame(Math.random, { firstRolls: 9, laterRolls: 1.5 })).toThrow(RangeError);
+  });
   it('stops on the first winning roll without a switch', () => {
     expect(simulateGame(sequence([0, .999]))).toEqual({ rolls: 1, switches: 0, profit: 19 });
   });
@@ -33,6 +41,20 @@ describe('Fixed Monte Carlo strategy', () => {
 });
 
 describe('Monte Carlo batches', () => {
+  it('keeps strategy snapshots and separates averages for different strategies', async () => {
+    const lab = new MonteCarlo();
+    expect(lab.count()).toBe(10000);
+    lab.count.set(2);
+    await lab.run();
+    lab.firstRolls.set(2);
+    lab.laterRolls.set(3);
+    expect(lab.completed()).toBe(0);
+    await lab.run();
+    expect(lab.completed()).toBe(2);
+    expect(lab.batches()[1].strategy).toEqual({ firstRolls: 9, laterRolls: 18 });
+    expect(lab.batches()[0].strategy).toEqual({ firstRolls: 2, laterRolls: 3 });
+    expect(lab.average()).toBe(lab.batches()[0].total / 2);
+  });
   it('rejects invalid counts and weights combined averages by games', async () => {
     const lab = new MonteCarlo();
     lab.count.set(1.5);

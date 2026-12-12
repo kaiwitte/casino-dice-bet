@@ -1,6 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { DecimalPipe, CurrencyPipe, DatePipe } from '@angular/common';
-import { simulateGame, SimulationResult } from './monte-carlo';
+import { simulateGame, SimulationResult, Strategy, validStrategy } from './monte-carlo';
 
 type SortColumn = 'game' | 'rolls' | 'switches' | 'cost' | 'payout' | 'profit';
 
@@ -8,6 +8,7 @@ interface Batch {
   id: number;
   date: Date;
   requested: number;
+  strategy: Strategy;
   results: SimulationResult[];
   total: number;
 }
@@ -19,7 +20,13 @@ interface Batch {
   styleUrl: './monte-carlo.scss'
 })
 export class MonteCarlo {
-  count = signal(1000);
+  count = signal(10000);
+  firstRolls = signal(9);
+  laterRolls = signal(18);
+  readonly strategy = computed(() => ({ firstRolls: this.firstRolls(), laterRolls: this.laterRolls() }));
+  readonly strategyValid = computed(() => validStrategy(this.strategy()));
+  readonly matchingBatches = computed(() => this.batches().filter(batch =>
+    batch.strategy.firstRolls === this.firstRolls() && batch.strategy.laterRolls === this.laterRolls()));
   running = signal(false);
   progress = signal(0);
   batches = signal<Batch[]>([]);
@@ -33,9 +40,9 @@ export class MonteCarlo {
   sortColumn = signal<SortColumn>('game');
   sortDirection = signal<'ascending' | 'descending'>('ascending');
   private stopRequested = false;
-  readonly valid = computed(() => Number.isInteger(this.count()) && this.count() >= 1 && this.count() <= 100000);
-  readonly completed = computed(() => this.batches().reduce((n, batch) => n + batch.results.length, 0));
-  readonly total = computed(() => this.batches().reduce((n, batch) => n + batch.total, 0));
+  readonly valid = computed(() => Number.isInteger(this.count()) && this.count() >= 1 && this.count() <= 100000 && this.strategyValid());
+  readonly completed = computed(() => this.matchingBatches().reduce((n, batch) => n + batch.results.length, 0));
+  readonly total = computed(() => this.matchingBatches().reduce((n, batch) => n + batch.total, 0));
   readonly average = computed(() => this.completed() ? this.total() / this.completed() : 0);
   readonly sortedRows = computed(() => {
     const column = this.sortColumn();
@@ -63,7 +70,7 @@ export class MonteCarlo {
     this.progress.set(0);
     this.stopRequested = false;
     const requested = this.count();
-    const batch: Batch = { id: this.batches().length + 1, date: new Date(), requested, results: [], total: 0 };
+    const batch: Batch = { id: this.batches().length + 1, date: new Date(), requested, strategy: { ...this.strategy() }, results: [], total: 0 };
     try {
       while (batch.results.length < requested && !this.stopRequested) {
         // Yield between small chunks so controls and progress remain responsive.
@@ -71,7 +78,7 @@ export class MonteCarlo {
         if (this.stopRequested) break;
         const end = Math.min(batch.results.length + 100, requested);
         while (batch.results.length < end) {
-          const result = simulateGame();
+          const result = simulateGame(Math.random, batch.strategy);
           batch.results.push(result);
           batch.total += result.profit;
         }
